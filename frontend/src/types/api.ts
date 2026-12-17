@@ -240,3 +240,86 @@ export interface LocationIntelligenceResponse {
     evidence?: EvidenceInfo;
   };
 }
+
+export interface IndexSummaryStats {
+  mean: number | null;
+  median: number | null;
+  std: number | null;
+  min: number | null;
+  max: number | null;
+  p10: number | null;
+  p90: number | null;
+}
+
+export interface SatelliteObservationQuality {
+  evidence_quality_score: number;
+  confidence_tier: 'high' | 'medium' | 'low' | 'unusable';
+  usable_for_decision: boolean;
+  valid_pixel_ratio: number;
+  age_days: number | null;
+  reasons: string[];
+}
+
+export interface SatelliteCropObservation {
+  scene_id: string;
+  acquisition_datetime: string | null;
+  acquisition_date: string | null;
+  platform: string;
+  tile_cloud_cover_pct: number | null;
+  total_polygon_pixels: number;
+  valid_pixel_count: number;
+  cloud_shadow_pixels: number;
+  polygon_cloud_shadow_pct: number;
+  quality: SatelliteObservationQuality;
+  indices: {
+    ndvi: IndexSummaryStats;
+    ndwi: IndexSummaryStats;
+    ndmi: IndexSummaryStats;
+    ndre: IndexSummaryStats;
+  };
+  provenance: {
+    data_source: string;
+    spatial_resolution: string;
+    measurement_type: string;
+    scl_mask_applied: boolean;
+    formulas: Record<string, string>;
+  };
+}
+
+export interface CropHealthResponse {
+  field: {
+    id: number;
+    name: string;
+    crop_type: string | null;
+    season: string | null;
+    area_hectares: number;
+  };
+  date_range: { start_date: string; end_date: string };
+  generated_at_utc: string;
+  sync_stats: {
+    synced: boolean;
+    newly_extracted_scenes: number;
+    total_scenes_in_window: number;
+    extraction_errors: Array<{ scene_id: string; error: string }>;
+  };
+  latest_usable_observation: SatelliteCropObservation | null;
+  trend_and_anomaly: {
+    status: string;
+    canopy_condition: string;
+    usable_observation_count: number;
+    total_observation_count: number;
+    latest_usable_date: string | null;
+    baseline_ndvi_mean: number | null;
+    delta_ndvi: number | null;
+    ndvi_slope_per_week: number | null;
+    confidence: string;
+    explanation: string;
+    recommendations: string[];
+  };
+  observations: SatelliteCropObservation[];
+  data_distinction: {
+    field_analytics_source: string;
+    visual_map_overlay_source: string;
+    sar_fallback_status: string;
+  };
+}

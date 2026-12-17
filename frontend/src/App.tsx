@@ -5,17 +5,20 @@ import {
   LogIn,
   LogOut,
   MapPin,
+  Satellite,
   Sprout,
   Tractor,
   User as UserIcon,
 } from 'lucide-react';
 import { AuthPanel } from './components/AuthPanel';
+import { CropHealthPanel } from './dashboards/CropHealthPanel';
 import { FieldIntelligencePanel } from './dashboards/FieldIntelligencePanel';
 import { AgriculturalMap } from './maps/AgriculturalMap';
 import {
   createSavedField,
   deleteSavedField,
   fetchDataSources,
+  fetchFieldCropHealth,
   fetchFieldIntelligence,
   fetchIndiaHazards,
   fetchMe,
@@ -24,6 +27,7 @@ import {
 } from './services/api';
 import type {
   AuthTokenResponse,
+  CropHealthResponse,
   DataSourceInfo,
   FieldCreatePayload,
   HazardAlert,
@@ -32,7 +36,7 @@ import type {
   UserProfile,
 } from './types/api';
 
-type ActiveTab = 'map' | 'fields' | 'hazards' | 'sources';
+type ActiveTab = 'map' | 'crop-health' | 'fields' | 'hazards' | 'sources';
 
 const TOKEN_STORAGE_KEY = 'agrisentinel_token';
 
@@ -74,6 +78,15 @@ export default function App() {
   const [intelligence, setIntelligence] = useState<LocationIntelligenceResponse | null>(null);
   const [intelLoading, setIntelLoading] = useState(false);
   const [intelError, setIntelError] = useState<string | null>(null);
+
+  const [cropHealth, setCropHealth] = useState<CropHealthResponse | null>(null);
+  const [cropHealthLoading, setCropHealthLoading] = useState(false);
+  const [cropHealthError, setCropHealthError] = useState<string | null>(null);
+  const [cropHealthStart, setCropHealthStart] = useState(() => {
+    const d = new Date(Date.now() - 60 * 86400 * 1000);
+    return d.toISOString().slice(0, 10);
+  });
+  const [cropHealthEnd, setCropHealthEnd] = useState(() => new Date().toISOString().slice(0, 10));
 
   const [indiaHazards, setIndiaHazards] = useState<HazardAlert[]>([]);
   const [sources, setSources] = useState<DataSourceInfo[]>([]);
@@ -162,6 +175,32 @@ export default function App() {
     };
   }, [selectedFieldId, token, activePoint, startDate, endDate]);
 
+  const loadCropHealth = useCallback(
+    (sync = true) => {
+      if (!selectedFieldId || !token) {
+        setCropHealth(null);
+        return;
+      }
+      setCropHealthLoading(true);
+      setCropHealthError(null);
+      fetchFieldCropHealth(token, selectedFieldId, cropHealthStart, cropHealthEnd, sync)
+        .then(setCropHealth)
+        .catch((err: unknown) => {
+          setCropHealthError(
+            err instanceof Error ? err.message : 'Unable to fetch Sentinel-2 crop health.',
+          );
+        })
+        .finally(() => setCropHealthLoading(false));
+    },
+    [selectedFieldId, token, cropHealthStart, cropHealthEnd],
+  );
+
+  useEffect(() => {
+    if (tab === 'crop-health' && selectedFieldId && token) {
+      loadCropHealth(true);
+    }
+  }, [tab, selectedFieldId, token, cropHealthStart, cropHealthEnd, loadCropHealth]);
+
   const handleAuthenticated = useCallback((auth: AuthTokenResponse) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, auth.access_token);
     setToken(auth.access_token);
@@ -221,6 +260,7 @@ export default function App() {
           <nav className="flex flex-wrap items-center gap-1.5 text-sm">
             {[
               { id: 'map', label: 'Agricultural Map', icon: MapPin },
+              { id: 'crop-health', label: 'Crop Health', icon: Satellite },
               { id: 'fields', label: `My Fields (${savedFields.length})`, icon: Tractor },
               { id: 'hazards', label: `Hazards (${indiaHazards.length})`, icon: AlertTriangle },
               { id: 'sources', label: 'Data Sources', icon: Database },
@@ -339,6 +379,24 @@ export default function App() {
               error={intelError}
             />
           </>
+        )}
+
+        {tab === 'crop-health' && (
+          <CropHealthPanel
+            selectedField={savedFields.find((f) => f.id === selectedFieldId) ?? null}
+            cropHealth={cropHealth}
+            loading={cropHealthLoading}
+            error={cropHealthError}
+            startDate={cropHealthStart}
+            endDate={cropHealthEnd}
+            onDateRangeChange={(s, e) => {
+              setCropHealthStart(s);
+              setCropHealthEnd(e);
+            }}
+            onRefreshSync={() => loadCropHealth(true)}
+            onRequireAuth={() => setShowAuthModal(true)}
+            isAuthenticated={Boolean(token)}
+          />
         )}
 
         {tab === 'fields' && (

@@ -1,5 +1,6 @@
 import type {
   AuthTokenResponse,
+  CropHealthResponse,
   DataSourceInfo,
   FieldCreatePayload,
   GeoSearchResponse,
@@ -148,6 +149,25 @@ export function fetchFieldIntelligence(
   const qs = new URLSearchParams({ start_date: startDate, end_date: endDate });
   return requestJson<LocationIntelligenceResponse>(
     `/fields/${fieldId}/intelligence?${qs.toString()}`,
+    {},
+    token,
+  );
+}
+
+export function fetchFieldCropHealth(
+  token: string,
+  fieldId: number,
+  startDate: string,
+  endDate: string,
+  sync = true,
+): Promise<CropHealthResponse> {
+  const qs = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+    sync: String(sync),
+  });
+  return requestJson<CropHealthResponse>(
+    `/fields/${fieldId}/crop-health?${qs.toString()}`,
     {},
     token,
   );
