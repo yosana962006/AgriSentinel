@@ -1,0 +1,110 @@
+{
+  "verified_at_utc": "2026-12-17T15:12:21.542404+00:00",
+  "sample_location": {
+    "name": "Coimbatore, Tamil Nadu",
+    "lat": 11.0168,
+    "lon": 76.9558
+  },
+  "checks": {
+    "open_meteo_forecast": {
+      "ok": true,
+      "detail": {
+        "source": "Open-Meteo Forecast API",
+        "daily_dates": [
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19"
+        ],
+        "et0_units": "mm"
+      }
+    },
+    "open_meteo_archive": {
+      "ok": true,
+      "detail": {
+        "source": "Open-Meteo Historical Weather API",
+        "days_returned": 5
+      }
+    },
+    "nasa_power_agro": {
+      "ok": true,
+      "detail": {
+        "source": "NASA POWER Agroclimatology (AG)",
+        "parameters": [
+          "T2M",
+          "T2M_MAX",
+          "T2M_MIN",
+          "RH2M",
+          "PRECTOTCORR",
+          "ALLSKY_SFC_SW_DWN"
+        ]
+      }
+    },
+    "isric_soilgrids": {
+      "ok": true,
+      "detail": {
+        "source": "ISRIC SoilGrids v2.0",
+        "layers": [
+          "clay",
+          "phh2o",
+          "sand",
+          "silt",
+          "soc"
+        ]
+      }
+    },
+    "element84_sentinel2_stac": {
+      "ok": true,
+      "detail": {
+        "scenes_found": 5,
+        "latest_scene": {
+          "id": "S2C_43PGN_20261213_0_L2A",
+          "datetime": "2026-12-13T05:25:48.206000+00:00",
+          "cloud_cover_pct": 4.371983,
+          "platform": "sentinel-2c",
+          "assets": {
+            "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/P/GN/2026/12/S2C_43PGN_20261213_0_L2A/B03.tif",
+            "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/P/GN/2026/12/S2C_43PGN_20261213_0_L2A/B04.tif",
+            "rededge1": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/P/GN/2026/12/S2C_43PGN_20261213_0_L2A/B05.tif",
+            "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/P/GN/2026/12/S2C_43PGN_20261213_0_L2A/B08.tif",
+            "swir16": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/P/GN/2026/12/S2C_43PGN_20261213_0_L2A/B11.tif",
+            "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/P/GN/2026/12/S2C_43PGN_20261213_0_L2A/SCL.tif"
+          }
+        }
+      }
+    },
+    "copernicus_cdse_stac_public": {
+      "ok": true,
+      "detail": {
+        "id": "cdse-stac",
+        "title": "Copernicus Data Space Ecosystem (CDSE) asset-level STAC catalogue",
+        "authenticated_downloads_configured": false
+      }
+    },
+    "ndma_sachet": {
+      "ok": true,
+      "detail": {
+        "content_type": "text/html;charset=UTF-8",
+        "alert_count": 0,
+        "parse_note": "Endpoint returned non-RSS/HTML-wrapped content (likely XSLT/portal page); requires CAP JSON/HTML extraction fallback."
+      }
+    },
+    "osm_nominatim": {
+      "ok": true,
+      "detail": {
+        "matches": 1,
+        "top_display_name": "Coimbatore, Coimbatore North, Coimbatore, Tamil Nadu, 641001, India"
+      }
+    },
+    "faostat_bulk_head": {
+      "ok": true,
+      "detail": {
+        "source": "FAOSTAT Crops & Livestock Products (QCL)",
+        "url": "https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip",
+        "status_code": 200,
+        "content_length_bytes": 33921825,
+        "last_modified": "Wed, 31 Dec 2025 11:33:28 GMT",
+        "spatial_resolution": "National (India)"
+      }
+    }
+  }
+}

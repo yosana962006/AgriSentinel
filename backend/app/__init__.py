@@ -1,0 +1,1 @@
+"""AgriSentinel FastAPI application package."""
