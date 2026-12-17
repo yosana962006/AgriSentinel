@@ -47,6 +47,25 @@ class FieldCreate(BaseModel):
         return value
 
 
+class FieldUpdate(BaseModel):
+    """Partial update schema for saved field metadata or boundary."""
+
+    name: Optional[str] = PydanticField(default=None, min_length=2, max_length=120)
+    crop_type: Optional[str] = PydanticField(default=None, max_length=80)
+    season: Optional[str] = PydanticField(default=None, max_length=40)
+    sowing_date: Optional[date] = None
+    state: Optional[str] = PydanticField(default=None, max_length=80)
+    district: Optional[str] = PydanticField(default=None, max_length=80)
+    geometry: Optional[dict[str, Any]] = None
+
+    @field_validator("geometry")
+    @classmethod
+    def check_optional_polygon(cls, value: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
+        if value is not None:
+            validate_and_measure_polygon(value)
+        return value
+
+
 class FieldResponse(BaseModel):
     """Serialized saved field with calculated geodesic area and centroid."""
 
